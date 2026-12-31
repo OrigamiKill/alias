@@ -15,6 +15,8 @@ export const TEAM_COLORS: TeamColor[] = [
 export const MIN_TEAMS = 2;
 export const MAX_TEAMS = 6;
 export const ROUND_DURATION_OPTIONS = [30, 45, 60, 90, 120] as const;
+export const MIN_ROUND_DURATION = 10;
+export const MAX_ROUND_DURATION = 600;
 export const ROUNDS_COUNT_OPTIONS = [1, 2, 3, 5] as const;
 
 /**

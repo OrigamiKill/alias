@@ -8,7 +8,9 @@ import { serializeWordsForEditor } from '../game/packs';
 import type { GameState, Team, WordPack } from '../game/types';
 import {
   BUILTIN_PACKS,
+  MAX_ROUND_DURATION,
   MAX_TEAMS,
+  MIN_ROUND_DURATION,
   MIN_TEAMS,
   ROUNDS_COUNT_OPTIONS,
   ROUND_DURATION_OPTIONS,
@@ -183,9 +185,12 @@ function renderSetup(state: AppState, allPacks: WordPack[]): string {
     ? `У команды «${emptyTeam.name || 'Команда'}» нет слов — выберите набор или назначьте ей словарь`
     : `В игре ${wordCountLabel(totalWords)}`;
 
-  const durationOptions = ROUND_DURATION_OPTIONS.map(
+  const isPresetDuration = ROUND_DURATION_OPTIONS.includes(
+    settings.roundDuration as (typeof ROUND_DURATION_OPTIONS)[number],
+  );
+  const durationOptions = `${ROUND_DURATION_OPTIONS.map(
     (value) => `<option value="${value}" ${toggleAttribute(value === settings.roundDuration, 'selected')}>${value} секунд</option>`,
-  ).join('');
+  ).join('')}<option value="custom" ${toggleAttribute(!isPresetDuration, 'selected')}>Своё время…</option>`;
 
   const roundsOptions = ROUNDS_COUNT_OPTIONS.map(
     (value) =>
@@ -229,10 +234,28 @@ function renderSetup(state: AppState, allPacks: WordPack[]): string {
           </div>
 
           <div class="setting-grid">
-            <label class="field">
+            <div class="field">
               <span>Время раунда</span>
               <select class="input" data-setting="roundDuration" aria-label="Время раунда">${durationOptions}</select>
-            </label>
+              ${
+                isPresetDuration
+                  ? ''
+                  : `<div class="duration-custom">
+                      <input
+                        class="input"
+                        type="number"
+                        inputmode="numeric"
+                        min="${MIN_ROUND_DURATION}"
+                        max="${MAX_ROUND_DURATION}"
+                        step="1"
+                        data-duration-custom
+                        value="${settings.roundDuration}"
+                        aria-label="Своё время раунда в секундах"
+                      />
+                      <span class="duration-custom__unit">сек</span>
+                    </div>`
+              }
+            </div>
             <label class="field">
               <span>Раундов на команду</span>
               <select class="input" data-setting="roundsCount" aria-label="Раундов на команду">${roundsOptions}</select>
@@ -321,7 +344,7 @@ function renderPlaying(state: AppState, game: GameState): string {
           <span>${escapeHtml(team.name)}</span>
         </div>
         <div class="play-meta">Раунд ${game.roundNumber}/${game.settings.roundsCount}</div>
-        <div class="timer ${seconds <= 10 ? 'timer--low' : ''}" data-timer>
+        <div class="timer ${seconds <= 10 ? 'timer--low' : ''} ${seconds >= 100 ? 'timer--wide' : ''}" data-timer>
           <svg class="timer__ring" viewBox="0 0 120 120" aria-hidden="true">
             <circle class="timer__track" cx="60" cy="60" r="${TIMER_RADIUS}" />
             <circle

@@ -29,7 +29,9 @@ import type { SetupState, WordPack } from './game/types';
 import {
   BUILTIN_PACKS,
   DEFAULT_SETTINGS,
+  MAX_ROUND_DURATION,
   MAX_TEAMS,
+  MIN_ROUND_DURATION,
   MIN_TEAMS,
   ROUNDS_COUNT_OPTIONS,
   ROUND_DURATION_OPTIONS,
@@ -518,6 +520,20 @@ app.addEventListener('click', (event) => {
 app.addEventListener('input', (event) => {
   const target = event.target;
   if (!(target instanceof HTMLInputElement)) return;
+
+  if (target.dataset.durationCustom !== undefined) {
+    const value = Math.round(Number(target.value));
+    if (
+      Number.isFinite(value) &&
+      value >= MIN_ROUND_DURATION &&
+      value <= MAX_ROUND_DURATION
+    ) {
+      state.setup.settings.roundDuration = value;
+      persistSetup();
+    }
+    return;
+  }
+
   const teamId = target.dataset.teamName;
   if (!teamId) return;
 
@@ -546,10 +562,20 @@ app.addEventListener('change', (event) => {
     const settings = state.setup.settings;
 
     if (setting === 'roundDuration') {
+      if (target.value === 'custom') {
+        settings.roundDuration = 180;
+        persistSetup();
+        render();
+        focusSoon('[data-duration-custom]');
+        return;
+      }
       const value = Number(target.value);
       if (ROUND_DURATION_OPTIONS.includes(value as (typeof ROUND_DURATION_OPTIONS)[number])) {
         settings.roundDuration = value;
       }
+      persistSetup();
+      render();
+      return;
     } else if (setting === 'roundsCount') {
       const value = Number(target.value);
       if (ROUNDS_COUNT_OPTIONS.includes(value as (typeof ROUNDS_COUNT_OPTIONS)[number])) {
@@ -564,6 +590,17 @@ app.addEventListener('change', (event) => {
   }
 
   if (target instanceof HTMLInputElement) {
+    if (target.dataset.durationCustom !== undefined) {
+      const parsed = Math.round(Number(target.value));
+      const clamped = Number.isFinite(parsed)
+        ? Math.min(MAX_ROUND_DURATION, Math.max(MIN_ROUND_DURATION, parsed))
+        : state.setup.settings.roundDuration;
+      state.setup.settings.roundDuration = clamped;
+      target.value = String(clamped);
+      persistSetup();
+      return;
+    }
+
     if (target.dataset.packToggle !== undefined) {
       const packId = target.value;
       const selected = new Set(state.setup.settings.selectedPackIds);

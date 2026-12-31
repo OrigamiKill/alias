@@ -2,10 +2,11 @@ import { buildCustomPack, makeId } from './packs';
 import type { GameSettings, SetupState, TeamDraft, WordPack } from './types';
 import {
   DEFAULT_SETTINGS,
+  MAX_ROUND_DURATION,
   MAX_TEAMS,
+  MIN_ROUND_DURATION,
   MIN_TEAMS,
   ROUNDS_COUNT_OPTIONS,
-  ROUND_DURATION_OPTIONS,
   TEAM_COLORS,
   createTeamColor,
 } from './words';
@@ -36,9 +37,9 @@ export function createDefaultTeams(): TeamDraft[] {
 function sanitizeSettings(raw: unknown): GameSettings {
   const settings = isRecord(raw) ? raw : {};
 
-  const duration = Number(settings.roundDuration);
-  const roundDuration = ROUND_DURATION_OPTIONS.includes(duration as (typeof ROUND_DURATION_OPTIONS)[number])
-    ? duration
+  const duration = Math.round(Number(settings.roundDuration));
+  const roundDuration = Number.isFinite(duration)
+    ? Math.min(MAX_ROUND_DURATION, Math.max(MIN_ROUND_DURATION, duration))
     : DEFAULT_SETTINGS.roundDuration;
 
   const rounds = Number(settings.roundsCount);

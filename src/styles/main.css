@@ -684,6 +684,26 @@ select.input {
   text-transform: none;
 }
 
+.duration-custom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.duration-custom .input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 10px;
+}
+
+.duration-custom__unit {
+  flex: none;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
 .pack-section {
   padding-top: 18px;
   border-top: 2px dashed rgba(37, 27, 61, 0.16);
@@ -1028,6 +1048,10 @@ select.input {
   font-size: 1.65rem;
   font-weight: 700;
   line-height: 1;
+}
+
+.timer--wide .timer__value {
+  font-size: 1.32rem;
 }
 
 .timer--low .timer__progress {
@@ -1994,6 +2018,10 @@ select.input {
     font-size: 1.4rem;
   }
 
+  .timer--wide .timer__value {
+    font-size: 1.12rem;
+  }
+
   .screen--playing {
     min-height: 100vh;
     min-height: 100dvh;
@@ -2160,6 +2188,10 @@ select.input {
 
   .timer__value {
     font-size: 1.1rem;
+  }
+
+  .timer--wide .timer__value {
+    font-size: 0.92rem;
   }
 
   .word-stage {
